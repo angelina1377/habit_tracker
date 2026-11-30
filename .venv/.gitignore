@@ -1,0 +1,24 @@
+# created by virtualenv automatically
+# Виртуальное окружение
+.venv/
+venv/
+
+# База данных
+db.sqlite3
+
+# Celery
+celerybeat-schedule*
+celerybeat.pid
+
+# Секреты и переменные окружения
+.env
+
+# Кэш Python
+__pycache__/
+*.pyc
+
+# Настройки IDE
+.idea/
+.DS_Store
+
+
