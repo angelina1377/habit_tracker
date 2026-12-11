@@ -1,9 +1,10 @@
-.venv
-venv
-__pycache__
+.env
+.venv/
+venv/
+__pycache__/
 *.pyc
 db.sqlite3
-.env
-.git
-.idea
 celerybeat-schedule*
+.idea/
+.git/
+staticfiles/
