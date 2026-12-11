@@ -12,4 +12,5 @@ COPY . .
 
 EXPOSE 8000
 
+# Ключевая строка: запускаем Gunicorn вместо runserver
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "config.wsgi:application"]
