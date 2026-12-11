@@ -26,7 +26,6 @@ services:
   app:
     build: .
     container_name: app
-    # Порт 8000 больше не торчит наружу — к нему обращается только nginx внутри сети Docker
     expose:
       - "8000"
     volumes:
@@ -67,8 +66,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
-        redis:
-          condition: service_started
+      redis:
+        condition: service_started
     restart: unless-stopped
 
   nginx:
@@ -87,4 +86,3 @@ volumes:
   pg_data:
   redis_data:
   static_volume:
-
