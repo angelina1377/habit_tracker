@@ -1,0 +1,69 @@
+name: CI/CD Pipeline for Habit Tracker
+
+on:
+  push:
+    branches: [ "hw_docker_compose" ]  # Важно: именно твоя ветка
+
+jobs:
+  test:
+    name: Run tests
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: habit_tracker_test
+          POSTGRES_USER: tester
+          POSTGRES_PASSWORD: secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Apply migrations
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings
+          DATABASE_URL: postgres://tester:secret@localhost:5432/habit_tracker_test
+        run: python manage.py migrate --noinput
+
+      - name: Run tests
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings
+          DATABASE_URL: postgres://tester:secret@localhost:5432/habit_tracker_test
+        run: pytest  # Если у тебя нет pytest, замени на: python manage.py test
+
+  deploy:
+    name: Deploy to server
+    needs: test  # Запускается только если тесты прошли успешно
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/hw_docker_compose'
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            cd ~/habit_tracker
+            git pull origin hw_docker_compose
+            docker compose up -d --build
+            docker system prune -f  # Чистим старые образы, чтобы диск не забивался
