@@ -40,13 +40,21 @@ jobs:
       - name: Apply migrations
         env:
           DJANGO_SETTINGS_MODULE: config.settings
-          DATABASE_URL: postgres://tester:secret@localhost:5432/habit_tracker_test
+          POSTGRES_DB: habit_tracker_test
+          POSTGRES_USER: tester
+          POSTGRES_PASSWORD: secret
+          DB_HOST: localhost
+          DB_PORT: 5432
         run: python manage.py migrate --noinput
 
       - name: Run tests
         env:
           DJANGO_SETTINGS_MODULE: config.settings
-          DATABASE_URL: postgres://tester:secret@localhost:5432/habit_tracker_test
+          POSTGRES_DB: habit_tracker_test
+          POSTGRES_USER: tester
+          POSTGRES_PASSWORD: secret
+          DB_HOST: localhost
+          DB_PORT: 5432
         run: pytest  # Если у тебя нет pytest, замени на: python manage.py test
 
   deploy:
@@ -66,4 +74,4 @@ jobs:
             cd ~/habit_tracker
             git pull origin hw_docker_compose
             docker compose up -d --build
-            docker system prune -f  # Чистим старые образы, чтобы диск не забивался
+            docker system prune -f
