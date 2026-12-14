@@ -1,0 +1,9 @@
+.env
+db.sqlite3
+celerybeat-schedule
+celerybeat-schedule-shm
+celerybeat-schedule-wal
+.venv/
+__pycache__/
+*.pyc
+.idea/

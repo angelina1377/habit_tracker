@@ -28,13 +28,3 @@ class PublicHabitViewSet(ReadOnlyModelViewSet):
     pagination_class = HabitPagination
 
 
-class HabitViewSet(ModelViewSet):
-    serializer_class = HabitSerializer
-    permission_classes = [IsAuthenticated]
-    pagination_class = HabitPagination
-
-    def get_queryset(self):
-        return Habit.objects.filter(owner=self.request.user)
-
-    def perform_create(self, serializer):
-        serializer.save(owner=self.request.user)

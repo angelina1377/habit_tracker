@@ -1,0 +1,81 @@
+name: CI/CD Pipeline for Habit Tracker
+
+on:
+  push:
+    branches: [ "hw_docker_compose" ]
+  pull_request:
+    branches: [ "hw_docker_compose" ]
+
+jobs:
+  test:
+    name: Run tests
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: habit_tracker_test
+          POSTGRES_USER: tester
+          POSTGRES_PASSWORD: secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Apply migrations
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings
+          POSTGRES_DB: habit_tracker_test
+          POSTGRES_USER: tester
+          POSTGRES_PASSWORD: secret
+          DB_HOST: localhost
+          DB_PORT: 5432
+        run: python manage.py migrate --noinput
+
+      - name: Run tests
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings
+          POSTGRES_DB: habit_tracker_test
+          POSTGRES_USER: tester
+          POSTGRES_PASSWORD: secret
+          DB_HOST: localhost
+          DB_PORT: 5432
+        run: pytest
+
+  deploy:
+    name: Deploy to server
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/hw_docker_compose'
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            set -e
+            cd ~/habit_tracker
+            git fetch origin
+            git reset --hard origin/hw_docker_compose
+            docker compose up -d --build
+            docker compose restart nginx
+            docker system prune -f
