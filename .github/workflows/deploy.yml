@@ -2,7 +2,9 @@ name: CI/CD Pipeline for Habit Tracker
 
 on:
   push:
-    branches: [ "hw_docker_compose" ]  # Важно: именно твоя ветка
+    branches: [ "hw_docker_compose" ]
+  pull_request:
+    branches: [ "hw_docker_compose" ]
 
 jobs:
   test:
@@ -22,7 +24,6 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
@@ -55,11 +56,11 @@ jobs:
           POSTGRES_PASSWORD: secret
           DB_HOST: localhost
           DB_PORT: 5432
-        run: pytest  # Если у тебя нет pytest, замени на: python manage.py test
+        run: pytest
 
   deploy:
     name: Deploy to server
-    needs: test  # Запускается только если тесты прошли успешно
+    needs: test
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/hw_docker_compose'
 
@@ -71,7 +72,10 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           script: |
+            set -e
             cd ~/habit_tracker
-            git pull origin hw_docker_compose
+            git fetch origin
+            git reset --hard origin/hw_docker_compose
             docker compose up -d --build
+            docker compose restart nginx
             docker system prune -f
