@@ -82,16 +82,21 @@ jobs:
     steps:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@master
+        env:
+          BRANCH: ${{ github.ref_name }}
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
+          envs: BRANCH
           script: |
             set -e
             cd ~/habit_tracker
             git fetch origin
-            BRANCH=${GITHUB_REF_NAME}
             git reset --hard origin/$BRANCH
-            docker compose up -d --build
+            docker compose up -d --build --remove-orphans
+            docker compose exec -T web python manage.py migrate --noinput
+            docker compose exec -T web python manage.py collectstatic --noinput
             docker compose restart nginx
             docker system prune -f
+          
