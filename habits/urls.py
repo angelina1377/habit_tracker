@@ -1,4 +1,3 @@
-from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from .views import HabitViewSet, PublicHabitViewSet
 
@@ -11,5 +10,3 @@ router.register(r'public', PublicHabitViewSet, basename='public-habit')
 router.register(r'', HabitViewSet, basename='habit')
 
 urlpatterns = router.urls
-
-

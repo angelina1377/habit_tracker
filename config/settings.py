@@ -24,9 +24,6 @@ DEBUG = os.getenv("DEBUG", "True").lower() in ("1", "true", "yes")
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
 
-
-
-
 # Application definition
 
 INSTALLED_APPS = [
@@ -92,7 +89,6 @@ DATABASES = {
 }
 
 
-
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
@@ -130,8 +126,6 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-
-
 
 
 # Email
@@ -196,4 +190,3 @@ CELERY_BEAT_SCHEDULE = {
         'schedule': crontab(minute=0),  # каждый час в :00
     },
 }
-
