@@ -31,6 +31,7 @@ def send_habit_reminder(habit_id):
     )
     return f"Reminder for habit {habit_id} sent to {recipient}"
 
+
 @shared_task
 def check_reminders():
     """Раз в час ищет привычки, время которых близко, а срок периодичности наступил."""
